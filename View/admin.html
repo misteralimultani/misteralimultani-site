@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | MISTER ALI MULTANI</title>
+<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#111;color:#f5f1e8}.w{max-width:900px;margin:auto;padding:16px}input,textarea{width:100%;padding:9px;margin:3px 0;background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:6px;font:inherit}button{background:#c9a24b;border:0;padding:9px 14px;border-radius:6px;font-weight:600;cursor:pointer;margin:2px}button.d{background:#8b2b2b;color:#fff}
+.t button{background:#222;color:#c9a24b;border:1px solid #444}.r{border:1px solid #333;border-radius:8px;padding:10px;margin:10px 0}small{color:#a9a395}#st{color:#c9a24b;position:sticky;top:0;background:#111;padding:4px 0}</style></head><body><div class="w">
+<h2>Admin Dashboard: MISTER ALI MULTANI</h2><div id="st" role="status"></div><div id="app"></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SET=['tagline','about','whatsapp','email','accent','ga_id','seo_title','seo_desc','logo','profile','banner'],IMG=['image','photo','logo','profile','banner'];
+const TB={services:['name','description','price','image'],social:['platform','account','url'],portfolio:['title','image'],team:['name','role','photo'],products:['name','description','price','image','link'],testimonials:['name','text'],announcements:['text'],orders:['name','whatsapp','service','details','image','created'],messages:['name','contact','message','created']};
+const RO=['orders','messages'];let cur='settings';
+const say=t=>{$('#st').textContent=t;setTimeout(()=>$('#st').textContent='',3000)};
+async function api(u,m='GET',b){const r=await fetch(u,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined});if(r.status===401){login();throw 0}const j=await r.json();if(!r.ok){say(j.error||'Error');throw 0}return j}
+function login(){$('#app').innerHTML=`<div class="r"><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password"><button id="lg">Login</button></div>`;$('#lg').onclick=async()=>{const r=await fetch('/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('#u').value,password:$('#p').value})});r.ok?show('settings'):say((await r.json()).error)}}
+function field(k,v,ro){const im=IMG.includes(k);return `<label><small>${k}</small>${k==='about'||k==='details'||k==='message'||k==='description'?`<textarea data-k="${k}" rows="3" ${ro?'readonly':''}>${esc(v)}</textarea>`:`<input data-k="${k}" value="${esc(v)}" ${ro?'readonly':''}>`}</label>${im&&!ro?`<input type="file" accept="image/jpeg,image/png,image/webp" data-up="${k}">`:''}`}
+async function show(t){cur=t;const tabs=['settings',...Object.keys(TB)].map(x=>`<button data-t="${x}">${x}</button>`).join('');let h=`<div class="t">${tabs} <button class="d" id="lo">Logout</button></div>`;
+if(t==='settings'){const s=await api('/admin/settings');h+=`<div class="r" id="sf">${SET.map(k=>field(k,s[k])).join('')}<button id="ss">Save settings</button></div>`}
+else{const rows=await api('/admin/data/'+t),ro=RO.includes(t);if(!ro)h+=`<div class="r" data-id="new"><b>Add new</b>${TB[t].map(k=>field(k,'')).join('')}<button data-a="add">Add</button></div>`;
+h+=rows.map(r=>`<div class="r" data-id="${r.id}">${TB[t].map(k=>field(k,r[k],ro)).join('')}${ro?'':'<button data-a="save">Save</button>'}<button class="d" data-a="del">Delete</button></div>`).join('')}
+$('#app').innerHTML=h}
+const vals=el=>Object.fromEntries([...el.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value]));
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t)return show(b.dataset.t);
+if(b.id==='lo'){await fetch('/admin/logout',{method:'POST'});return login()}
+if(b.id==='ss'){await api('/admin/settings','PUT',vals($('#sf')));return say('Saved')}
+const row=b.closest('[data-id]');if(!row||!b.dataset.a)return;const id=row.dataset.id;
+if(b.dataset.a==='add'){await api('/admin/data/'+cur,'POST',vals(row));say('Added');show(cur)}
+if(b.dataset.a==='save'){await api(`/admin/data/${cur}/${id}`,'PUT',vals(row));say('Saved')}
+if(b.dataset.a==='del'&&confirm('Delete this item?')){await api(`/admin/data/${cur}/${id}`,'DELETE');show(cur)}});
+document.addEventListener('change',async e=>{const f=e.target.dataset.up;if(!f||!e.target.files[0])return;const fd=new FormData();fd.append('file',e.target.files[0]);
+const r=await fetch('/admin/upload',{method:'POST',body:fd}),j=await r.json();if(!r.ok)return say(j.error);e.target.previousElementSibling.querySelector('input').value=j.path;say('Image uploaded. Now press Save.')});
+api('/admin/me').then(()=>show('settings')).catch(()=>{});
+</script></body></html>
