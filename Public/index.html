@@ -35,10 +35,11 @@ footer{margin-top:80px;border-top:1px solid #2a2a2a;padding:40px 0;text-align:ce
 <section id="order"><div class="w"><h2>Order a Design</h2><form id="of"><input name="name" placeholder="Customer name" required maxlength="100"><input name="whatsapp" placeholder="WhatsApp number" required inputmode="tel"><select name="service" id="sel" required></select><textarea name="details" rows="4" placeholder="Design requirements" required maxlength="2000"></textarea><label>Reference image (optional, JPG/PNG/WebP, max 3 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Submit Order</button><div id="omsg" role="status"></div></form></div></section>
 <section id="contact"><div class="w"><h2>Contact Us</h2><p id="em"></p><form id="cf"><input name="name" placeholder="Your name" required maxlength="100"><input name="contact" placeholder="WhatsApp or email" required maxlength="150"><textarea name="message" rows="4" placeholder="Your message or inquiry" required maxlength="2000"></textarea><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Send Message</button><div id="msg" role="status"></div></form></div></section>
 </main>
-<footer><div class="w"><b>MISTER ALI MULTANI</b><br>Official Social Media & Content Creator<br>Graphic Designing | Digital Services | Creative Team<br><br><b>TEAM MISTER ALI MULTANI</b><br>Official Team WhatsApp: <span id="ph">03245576186</span><br><span id="fs"></span><br><br>© 2026 MISTER ALI MULTANI. All Rights Reserved.</div></footer>
-<script>
+<footer><div class="w"><b>MISTER ALI MULTANI</b><br>Official Social Media & Content Creator<br>Graphic Designing | Digital Services | Creative Team<br><br><b>TEAM MISTER ALI MULTANI</b><br>Official Team WhatsApp: <span id="ph">03245576186</span><br><span id="fs"></span>
+  <br><span style="color:#c9a24b;font-weight:600">👁️ Total Visitors: <span id="visitors">0</span></span><br><br>© 2026 MISTER ALI MULTANI. All Rights Reserved.</div></footer>
+<script
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),img=(u,a)=>u?`<img src="${esc(u)}" alt="${esc(a)}" loading="lazy">`:'';
-const safe=u=>/^https?:\/\//i.test(u)?u:'';
+const safe=u=>/^https?:\/\//i.test(u)?u:''
 fetch('/api/site').then(r=>r.json()).then(d=>{const s=d.settings,wa='https://wa.me/'+s.whatsapp.replace(/\D/g,'');
 if(s.seo_title)document.title=s.seo_title;if(s.seo_desc)document.querySelector('meta[name=description]').content=s.seo_desc;
 document.documentElement.style.setProperty('--gold',s.accent||'#c9a24b');
@@ -63,4 +64,5 @@ if(s.ga_id&&/^G-[A-Z0-9]+$/.test(s.ga_id)){const g=document.createElement('scrip
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){$('#sel').value=b.dataset.o;$('#order').scrollIntoView({behavior:'smooth'})}});
 function send(f,url,out){f.addEventListener('submit',async e=>{e.preventDefault();out.textContent='Sending...';try{const r=await fetch(url,{method:'POST',body:url==='/api/order'?new FormData(f):JSON.stringify(Object.fromEntries(new FormData(f))),headers:url==='/api/order'?{}:{'Content-Type':'application/json'}});const j=await r.json();if(r.ok){out.textContent='Thank you! We received it.';f.reset()}else out.textContent=j.error||'Error. Please try again.'}catch{out.textContent='Network error. Please try again.'}})}
 send($('#of'),'/api/order',$('#omsg'));send($('#cf'),'/api/message',$('#msg'));
+fetch('/api/visit').then(r=>r.json()).then(d=>{document.getElementById('visitors').textContent=d.count}).catch(()=>{});
 </script></body></html>
