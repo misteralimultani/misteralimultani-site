@@ -22,6 +22,11 @@ const EXT={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'};
 const up=multer({storage:multer.diskStorage({destination:UP,filename:(q,f,cb)=>cb(null,crypto.randomBytes(16).toString('hex')+EXT[f.mimetype])}),limits:{fileSize:3e6,files:1},fileFilter:(q,f,cb)=>cb(null,!!EXT[f.mimetype])});
 const clean=(v,n=500)=>String(v==null?'':v).trim().slice(0,n);
 const lim=rate({windowMs:36e5,max:20});
+// Visitor Counter - MISTER ALI MULTAN
+db.exec('CREATE TABLE IF NOT EXISTS visitors(count INTEGER)');
+if(!db.prepare('SELECT COUNT(*) n FROM visitors').get().n){db.prepare('INSERT INTO visitors VALUES(0)').run()}
+app.get('/api/visit',(q,r)=>{db.prepare('UPDATE visitors SET count=count+1').run();r.json({count:db.prepare('SELECT count FROM visitors').get().count})});
+app.get('/api/visitors',(q,r)=>{r.json({count:db.prepare('SELECT count FROM visitors').get().count})});
 app.get('/api/site',(q,r)=>{const o={settings:Object.fromEntries(db.prepare('SELECT * FROM settings').all().map(x=>[x.key,x.value]))};PUBLIC.forEach(t=>o[t]=db.prepare(`SELECT * FROM ${t} ORDER BY id`).all());r.json(o)});
 app.post('/api/order',lim,up.single('image'),(q,r)=>{const b=q.body;if(b.website)return r.json({ok:true});
 const n=clean(b.name,100),w=clean(b.whatsapp,20).replace(/[^\d+]/g,''),s=clean(b.service,120),d=clean(b.details,2000);
@@ -36,7 +41,7 @@ const chk=(q,r,n)=>T[q.params.t]?n():r.status(404).json({error:'Not found'});
 app.post('/admin/login',rate({windowMs:9e5,max:10}),(q,r)=>{const{user,password}=q.body||{};
 if(user===USER&&bcrypt.compareSync(String(password||''),HASH))q.session.regenerate(()=>{q.session.admin=true;r.json({ok:true})});else r.status(401).json({error:'Wrong username or password.'})});
 app.post('/admin/logout',(q,r)=>q.session.destroy(()=>r.json({ok:true})));
-app.get('/admin/me',auth,(q,r)=>r.json({ok:true}));
+app.get('/admin/me',auth,(q,r)=>r.json({ok:true}))
 app.get('/admin/settings',auth,(q,r)=>r.json(Object.fromEntries(db.prepare('SELECT * FROM settings').all().map(x=>[x.key,x.value]))));
 app.put('/admin/settings',auth,(q,r)=>{const u=db.prepare('UPDATE settings SET value=? WHERE key=?');for(const k of Object.keys(q.body||{}))u.run(clean(q.body[k],4000),k);r.json({ok:true})});
 app.post('/admin/upload',auth,up.single('file'),(q,r)=>q.file?r.json({path:'/uploads/'+q.file.filename}):r.status(400).json({error:'Use a JPG, PNG or WebP image under 3 MB.'}));
