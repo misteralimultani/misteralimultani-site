@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><style>body{background:#000;color:#fff;font-family:sans-serif;padding:20px}input,textarea{width:100%;padding:12px;margin:8px 0;background:#111;color:#fff;border:1px solid gold;border-radius:8px}button{background:gold;color:#000;padding:12px;border:0;border-radius:8px;font-weight:700;width:100%;margin-top:10px}.item{display:flex;justify-content:space-between;background:#111;padding:10px;margin:5px 0;border-radius:8px}</style></head><body>
+<h2>👑 ADMIN LOGIN</h2>
+<div id="login"><input id="pass" type="password" placeholder="Password likho"><button onclick="login()">Login</button><p>Password: <b>ali123</b></p></div>
+<div id="panel" style="display:none">
+<h3>Site Badlo</h3>
+<input id="name" placeholder="Naam"><input id="bio" placeholder="Bio"><input id="wa" placeholder="WhatsApp Number">
+<button onclick="save()">Save Karo</button>
+<h3>Post Add Karo</h3><input id="post" placeholder="Naya post likho"><button onclick="add()">Add Post</button>
+<div id="list"></div>
+<button onclick="location.href='index.html'">Site Dekho</button>
+</div>
+<script>
+function login(){if(document.getElementById('pass').value==='ali123'){document.getElementById('login').style.display='none';document.getElementById('panel').style.display='block';load()}else{alert('Galat password')}}
+let posts=JSON.parse(localStorage.getItem('posts')||'[]');
+function load(){let h='';posts.forEach((p,i)=>{h+=`<div class="item"><span>${p}</span><button style="width:auto;background:red;color:#fff" onclick="del(${i})">Delete</button></div>`});document.getElementById('list').innerHTML=h;document.getElementById('name').value=localStorage.getItem('name')||'';document.getElementById('bio').value=localStorage.getItem('bio')||'';document.getElementById('wa').value=localStorage.getItem('wa')||''}
+function save(){localStorage.setItem('name',document.getElementById('name').value);localStorage.setItem('bio',document.getElementById('bio').value);localStorage.setItem('wa',document.getElementById('wa').value);alert('Save ho gaya!')}
+function add(){let v=document.getElementById('post').value;if(!v)return;posts.push(v);localStorage.setItem('posts',JSON.stringify(posts));document.getElementById('post').value='';load()}
+function del(i){posts.splice(i,1);localStorage.setItem('posts',JSON.stringify(posts));load()}
+</script></body></html>
